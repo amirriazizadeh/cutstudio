@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { useEditorStore } from '../store/useEditorStore';
 import { ASPECT_RATIO_PRESETS, type AspectRatioKey, type EditorProject } from '../types/editor';
+import { PWAInstallButton } from './PWAInstallButton';
 
 const RATIOS: AspectRatioKey[] = ['16:9', '9:16', '1:1', '4:5'];
 
@@ -129,7 +130,7 @@ export function TopBar() {
           </button>
         )}
 
-        <div className="hidden md:flex items-center gap-0.5 pl-1 border-l border-[#22262F]">
+        <div className="flex items-center gap-0.5 pl-1 border-l border-[#22262F]">
           <button
             onClick={undo}
             disabled={pastLen === 0}
@@ -203,19 +204,21 @@ export function TopBar() {
         })}
       </div>
 
-      {/* Right: Shortcuts + Export */}
-      <div className="flex items-center gap-2 shrink-0">
+      {/* Right: Install + Shortcuts + Export */}
+      <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <PWAInstallButton />
+
         <button
           onClick={() => setShortcutsOpen(true)}
           title="Keyboard shortcuts (?)"
-          className="p-1.5 rounded-md text-[#9BA3B0] hover:text-white hover:bg-[#1B1E26] transition-colors"
+          className="hidden sm:inline-flex p-1.5 rounded-md text-[#9BA3B0] hover:text-white hover:bg-[#1B1E26] transition-colors"
         >
           <HelpCircle className="w-4 h-4" />
         </button>
 
         <button
           onClick={() => setExportOpen(true)}
-          className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-md bg-[#00D4C8] hover:bg-[#1AE4D8] active:bg-[#00BDB2] text-[#061413] text-xs font-semibold tracking-tight transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          className="flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-md bg-[#00D4C8] hover:bg-[#1AE4D8] active:bg-[#00BDB2] text-[#061413] text-xs font-semibold tracking-tight transition-colors whitespace-nowrap shrink-0 cursor-pointer"
         >
           <Download className="w-3.5 h-3.5 stroke-[2.5]" />
           <span>Export</span>

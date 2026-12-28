@@ -194,9 +194,15 @@ export function createDefaultClipProps(overrides: Partial<ClipProps> = {}): Clip
 }
 
 export interface ExportSettings {
+  preset?: 'story' | 'custom';
   resolution: '480p' | '720p' | '1080p';
   fps: 24 | 30 | 60;
   bitrateMbps: number;
+  quality?: 'compact' | 'balanced' | 'high';
+  forceWidth?: number;
+  forceHeight?: number;
+  audioBitrateKbps?: number;
+  fileSuffix?: string;
 }
 
 export interface ExportProgress {

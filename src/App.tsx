@@ -3,6 +3,8 @@ import { Upload } from 'lucide-react';
 import { ExportModal } from './components/ExportModal';
 import { InspectorPanel } from './components/InspectorPanel';
 import { LeftPanel } from './components/LeftPanel';
+import { MobileDock } from './components/MobileDock';
+import { OfflineIndicator } from './components/OfflineIndicator';
 import { PlayerStage } from './components/PlayerStage';
 import { ShortcutsModal } from './components/ShortcutsModal';
 import { Timeline } from './components/Timeline';
@@ -123,7 +125,7 @@ export default function App() {
         if (e.currentTarget === e.target) setGlobalDrag(false);
       }}
       onDrop={handleGlobalDrop}
-      className="h-screen w-screen overflow-hidden flex flex-col bg-[#0B0C0F] text-[#F1F3F6] relative"
+      className="h-[100dvh] w-screen overflow-hidden flex flex-col bg-[#0B0C0F] text-[#F1F3F6] relative"
     >
       <TopBar />
 
@@ -137,9 +139,13 @@ export default function App() {
       {/* Bottom Multi-Track Timeline */}
       <Timeline />
 
-      {/* Modals */}
+      {/* Android / Mobile Touch Bottom Dock & Sheets */}
+      <MobileDock />
+
+      {/* Modals & Offline Notice */}
       <ExportModal />
       <ShortcutsModal />
+      <OfflineIndicator />
 
       {/* Global File Drop Overlay */}
       {globalDrag && (
@@ -156,7 +162,7 @@ export default function App() {
       {toast && (
         <div
           key={toast.id}
-          className="fixed bottom-[296px] left-1/2 -translate-x-1/2 z-40 px-3.5 py-1.5 rounded-md bg-[#1A1F28] border border-[#2F3747] text-xs font-medium text-[#F1F3F6] shadow-lg pointer-events-none"
+          className="fixed bottom-[284px] md:bottom-[296px] left-1/2 -translate-x-1/2 z-40 px-3.5 py-1.5 rounded-md bg-[#1A1F28] border border-[#2F3747] text-xs font-medium text-[#F1F3F6] shadow-lg pointer-events-none"
         >
           {toast.message}
         </div>

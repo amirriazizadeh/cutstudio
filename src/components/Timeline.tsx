@@ -30,7 +30,6 @@ import { TEXT_PRESETS } from '../lib/textPresets';
 import { useEditorStore } from '../store/useEditorStore';
 import type { MediaAsset, TimelineClip, TimelineTrack, TrackType } from '../types/editor';
 
-const HEADER_WIDTH = 172;
 const RULER_HEIGHT = 28;
 const TRACK_HEIGHT = 50;
 
@@ -407,7 +406,7 @@ export function Timeline() {
   };
 
   return (
-    <section className="h-[268px] sm:h-[282px] shrink-0 flex flex-col bg-[#0F1115] border-t border-[#22262F] select-none z-10">
+    <section className="h-[210px] sm:h-[268px] lg:h-[282px] shrink-0 flex flex-col bg-[#0F1115] border-t border-[#22262F] select-none z-10">
       {/* Timeline Toolbar */}
       <div className="h-10 shrink-0 flex items-center justify-between gap-2 px-3 bg-[#13161C] border-b border-[#20242D]">
         {/* Left Editing Tools */}
@@ -589,8 +588,7 @@ export function Timeline() {
       <div className="flex-1 min-h-0 flex overflow-hidden">
         {/* Track Headers Column */}
         <div
-          className="shrink-0 bg-[#121419] border-r border-[#20242D] flex flex-col overflow-hidden"
-          style={{ width: HEADER_WIDTH }}
+          className="shrink-0 w-[104px] md:w-[172px] bg-[#121419] border-r border-[#20242D] flex flex-col overflow-hidden"
         >
           <div
             className="shrink-0 border-b border-[#20242D] px-3 flex items-center text-[10px] font-mono text-[#757E8F]"
@@ -612,7 +610,7 @@ export function Timeline() {
                     <span className="text-[11px] font-medium text-[#D2D7E0] truncate">{track.name}</span>
                   </div>
 
-                  <div className="flex items-center gap-0.5 shrink-0">
+                  <div className="hidden md:flex items-center gap-0.5 shrink-0">
                     {track.type !== 'text' && (
                       <button
                         onClick={() => toggleTrackMute(track.id)}

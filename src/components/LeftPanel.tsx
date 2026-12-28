@@ -219,7 +219,7 @@ export function LeftPanel() {
   };
 
   return (
-    <aside className="flex shrink-0 bg-[#121419] border-r border-[#22262F] h-full min-h-0">
+    <aside className="hidden md:flex shrink-0 bg-[#121419] border-r border-[#22262F] h-full min-h-0">
       {/* Vertical Icon Rail */}
       <nav className="w-[62px] shrink-0 flex flex-col items-center py-2 gap-0.5 bg-[#0E1014] border-r border-[#1F232C] overflow-y-auto">
         {RAIL_ITEMS.map(({ id, label, icon: Icon }) => {

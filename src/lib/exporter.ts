@@ -3,8 +3,17 @@ import type { EditorProject, ExportProgress, ExportSettings } from '../types/edi
 import { renderOfflineAudioMix } from './audioEngine';
 import { getProjectDuration, MediaResourceCache, renderProjectFrameDeterministic } from './compositor';
 
-function computeExportDimensions(project: EditorProject, resolution: ExportSettings['resolution']): { width: number; height: number } {
-  const shortSide = resolution === '480p' ? 480 : resolution === '720p' ? 720 : 1080;
+function computeExportDimensions(
+  project: EditorProject,
+  settings: ExportSettings
+): { width: number; height: number } {
+  if (settings.forceWidth && settings.forceHeight) {
+    return {
+      width: Math.max(2, Math.round(settings.forceWidth / 2) * 2),
+      height: Math.max(2, Math.round(settings.forceHeight / 2) * 2),
+    };
+  }
+  const shortSide = settings.resolution === '480p' ? 480 : settings.resolution === '720p' ? 720 : 1080;
   const aspect = project.canvas.w / project.canvas.h;
   let w: number;
   let h: number;
@@ -54,16 +63,18 @@ async function pickVideoCodec(width: number, height: number, bitrate: number, fp
 async function encodeAudioBufferToMuxer(
   audioBuffer: AudioBuffer,
   muxer: Muxer<ArrayBufferTarget>,
-  signal: AbortSignal
+  signal: AbortSignal,
+  audioBitrateKbps = 128
 ): Promise<boolean> {
   if (typeof AudioEncoder === 'undefined' || typeof AudioData === 'undefined') return false;
+  const audioBitrate = Math.max(64, Math.min(256, audioBitrateKbps)) * 1000;
 
   try {
     const support = await AudioEncoder.isConfigSupported({
       codec: 'mp4a.40.2',
       numberOfChannels: 2,
       sampleRate: audioBuffer.sampleRate,
-      bitrate: 128000,
+      bitrate: audioBitrate,
     });
     if (!support.supported) return false;
   } catch {
@@ -89,7 +100,7 @@ async function encodeAudioBufferToMuxer(
       codec: 'mp4a.40.2',
       numberOfChannels: 2,
       sampleRate: audioBuffer.sampleRate,
-      bitrate: 128000,
+      bitrate: audioBitrate,
     });
 
     const chunkFrames = 1024;
@@ -145,7 +156,7 @@ async function exportWithWebM(
   onProgress: (p: ExportProgress) => void,
   signal: AbortSignal
 ): Promise<{ blob: Blob; format: 'webm'; fileName: string }> {
-  const { width, height } = computeExportDimensions(project, settings.resolution);
+  const { width, height } = computeExportDimensions(project, settings);
   const fps = settings.fps;
   const totalDuration = getProjectDuration(project);
   const totalFrames = Math.max(1, Math.ceil(totalDuration * fps));
@@ -220,7 +231,8 @@ async function exportWithWebM(
   });
 
   const safeName = project.name.trim().replace(/[^a-zA-Z0-9_-]/g, '_') || 'cutstudio_export';
-  return { blob, format: 'webm', fileName: `${safeName}.webm` };
+  const suffix = settings.fileSuffix || '';
+  return { blob, format: 'webm', fileName: `${safeName}${suffix}.webm` };
 }
 
 /**
@@ -234,11 +246,12 @@ export async function exportProjectToVideo(
   onProgress: (p: ExportProgress) => void,
   signal: AbortSignal
 ): Promise<{ blob: Blob; format: 'mp4' | 'webm'; fileName: string }> {
-  const { width, height } = computeExportDimensions(project, settings.resolution);
+  const { width, height } = computeExportDimensions(project, settings);
   const fps = settings.fps;
   const totalDuration = getProjectDuration(project);
   const totalFrames = Math.max(1, Math.ceil(totalDuration * fps));
-  const bitrate = settings.bitrateMbps * 1_000_000;
+  const bitrate = Math.round(settings.bitrateMbps * 1_000_000);
+  const audioBitrateKbps = settings.audioBitrateKbps ?? 128;
 
   onProgress({
     phase: 'preparing',
@@ -277,7 +290,7 @@ export async function exportProjectToVideo(
       codec: 'mp4a.40.2',
       numberOfChannels: 2,
       sampleRate: 48000,
-      bitrate: 128000,
+      bitrate: audioBitrateKbps * 1000,
     })
       .then((r) => r.supported)
       .catch(() => false));
@@ -321,6 +334,7 @@ export async function exportProjectToVideo(
     width,
     height,
     bitrate,
+    bitrateMode: 'variable',
     framerate: fps,
   });
 
@@ -394,7 +408,7 @@ export async function exportProjectToVideo(
       message: 'Encoding audio track…',
       format: 'mp4',
     });
-    await encodeAudioBufferToMuxer(audioBuffer, muxer, signal);
+    await encodeAudioBufferToMuxer(audioBuffer, muxer, signal, audioBitrateKbps);
   }
 
   if (signal.aborted) {
@@ -414,6 +428,7 @@ export async function exportProjectToVideo(
   muxer.finalize();
   const blob = new Blob([target.buffer], { type: 'video/mp4' });
   const safeName = project.name.trim().replace(/[^a-zA-Z0-9_-]/g, '_') || 'cutstudio_export';
+  const suffix = settings.fileSuffix || '';
 
   onProgress({
     phase: 'done',
@@ -425,5 +440,5 @@ export async function exportProjectToVideo(
     format: 'mp4',
   });
 
-  return { blob, format: 'mp4', fileName: `${safeName}.mp4` };
+  return { blob, format: 'mp4', fileName: `${safeName}${suffix}.mp4` };
 }
