@@ -1,0 +1,6 @@
+{
+  "name": "CutStudio",
+  "description": "Browser-based multi-track video editor with real-time canvas preview, audio waveforms, animated titles, undo/redo, local autosave, and WebCodecs MP4 export.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

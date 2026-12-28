@@ -1,0 +1,84 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    background-color: #0b0c0f;
+    color: #f1f3f6;
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  }
+
+  /* Custom sleek dark scrollbars for NLE panels and timeline */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #0d0f13;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #272b35;
+    border-radius: 4px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #363c4a;
+  }
+}
+
+/* Custom hairline range sliders for inspector and timeline zoom */
+input[type="range"].studio-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 3px;
+  border-radius: 999px;
+  background: #272c36;
+  outline: none;
+  cursor: pointer;
+}
+input[type="range"].studio-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: #f1f3f6;
+  border: 2px solid #00d4c8;
+  cursor: pointer;
+  transition: transform 120ms ease;
+}
+input[type="range"].studio-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.18);
+}
+input[type="range"].studio-slider::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: #f1f3f6;
+  border: 2px solid #00d4c8;
+  cursor: pointer;
+}
+
+.checkerboard-bg {
+  background-image:
+    linear-gradient(45deg, #121419 25%, transparent 25%),
+    linear-gradient(-45deg, #121419 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #121419 75%),
+    linear-gradient(-45deg, transparent 75%, #121419 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
